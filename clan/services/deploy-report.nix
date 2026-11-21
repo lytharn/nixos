@@ -211,6 +211,8 @@
               name = "deploy-report";
               runtimeInputs = [
                 pkgs.coreutils
+                # flake archive fetches git+https inputs (clan-core) absent from root's cache.
+                pkgs.git
                 pkgs.jq
                 pkgs.nix
                 pkgs.openssh
