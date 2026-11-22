@@ -10,6 +10,11 @@
 }:
 let
   tailscale = lib.getExe pkgs.tailscale;
+  # upstream-workaround: https://github.com/tailscale/tailscale
+  # `serve --service` and `serve drain` read-modify-write the whole AdvertiseServices pref,
+  # so units running at once (boot, deploys) drop each other's service. Serialize them;
+  # drop once concurrent runs all end up in `tailscale debug prefs`.
+  locked = "${lib.getExe' pkgs.util-linux "flock"} /run/tailscale-serve.lock ${tailscale}";
 in
 {
   inherit description;
@@ -26,12 +31,12 @@ in
     TimeoutStartSec = 60;
     ExecStartPre = "${lib.getExe pkgs.bash} -c 'until ${tailscale} status > /dev/null 2>&1; do sleep 2; done'";
     ExecStart = ''
-      ${tailscale} serve \
+      ${locked} serve \
         --service=svc:${name} \
         --https=443 \
         --yes \
         ${url}
     '';
-    ExecStop = "${tailscale} serve drain svc:${name}";
+    ExecStop = "${locked} serve drain svc:${name}";
   };
 }
