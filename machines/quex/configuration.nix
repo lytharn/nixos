@@ -33,6 +33,8 @@
 
   services.flatpak.enable = true;
 
+  virtualisation.podman.enable = true;
+
   home-manager.users.lytharn = {
     slask.apps.zed.enable = true;
     slask.apps.rclone-nextcloud.cacheSize = "25G";
