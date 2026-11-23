@@ -294,7 +294,8 @@
               };
             };
             # Restarted by switch-to-configuration whenever the source changes, and kicks off a
-            # report without making the switch wait for (or fail on) it.
+            # report without making the switch wait for (or fail on) it. At boot it does nothing:
+            # the server isn't resolvable before Tailscale is up, and the timer reports later.
             systemd.services.deploy-report-on-switch = {
               description = "Trigger a deploy report after a switch";
               wantedBy = [ "multi-user.target" ];
@@ -302,8 +303,11 @@
               serviceConfig = {
                 Type = "oneshot";
                 RemainAfterExit = true;
-                ExecStart = "${pkgs.systemd}/bin/systemctl start --no-block deploy-report.service";
               };
+              script = ''
+                [[ $(${pkgs.systemd}/bin/systemctl is-system-running) == starting ]] && exit 0
+                ${pkgs.systemd}/bin/systemctl start --no-block deploy-report.service
+              '';
             };
           };
       };
