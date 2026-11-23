@@ -156,7 +156,7 @@ in
           ];
           # A pill background behind each widget (palette.bgHighlight).
           capsule = true;
-          capsule_fill = "surface_variant";
+          capsule_fill = "surface_container";
         };
 
         # Named widget instances: `type` picks the widget, the rest are its settings.
