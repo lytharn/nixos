@@ -75,6 +75,9 @@ in
                 rs = "restore";
                 # Reset upstream: discards local commits and uncommitted changes.
                 ru = "!git fetch && git reset --hard @{upstream}";
+                # Delete local branches whose upstream was deleted on the remote (merged and removed
+                # there). -D, not -d: squash/rebase merges leave the branch looking unmerged.
+                gone = "!git fetch --prune && git for-each-ref --format='%(if:equals=gone)%(upstream:track,nobracket)%(then)%(refname:short)%(end)' refs/heads | xargs -r git branch -D";
                 amend = "commit --amend --no-edit";
                 # Plain git diff, without delta.
                 dp = "-c pager.diff=less diff";
