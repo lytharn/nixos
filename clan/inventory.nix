@@ -139,6 +139,14 @@
       roles.default.tags = [ "desktop" ];
     };
 
+    instances.keychron = {
+      module = {
+        name = "keychron";
+        input = "self";
+      };
+      roles.default.tags = [ "desktop" ];
+    };
+
     instances.tailscale = {
       module = {
         name = "tailscale";
