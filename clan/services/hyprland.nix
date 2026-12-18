@@ -16,7 +16,12 @@
       { ... }:
       {
         nixosModule =
-          { lib, pkgs, ... }:
+          {
+            config,
+            lib,
+            pkgs,
+            ...
+          }:
           let
             # Half-width katakana (U+FF65..U+FF9F) — 8-pixel-wide so it fits the
             # Linux console cell, and matches the glyphs used in the Matrix movie.
@@ -70,6 +75,18 @@
             # Installs the systemd user units. The uwsm-managed Hyprland session entry
             # registers Hyprland as a UWSM compositor.
             programs.hyprland.withUWSM = true;
+            # Offer ly only the uwsm-managed entry: plain Hyprland misses the systemd user
+            # environment (SSH_AUTH_SOCK from gcr-ssh-agent, which serx-built deploys forward),
+            # and a login that lands on it (ly remembers the last choice) goes unnoticed.
+            # uwsm still finds hyprland.desktop through the system profile.
+            services.displayManager.sessionPackages = lib.mkForce [
+              (pkgs.symlinkJoin {
+                name = "hyprland-uwsm-session";
+                paths = [ config.programs.hyprland.package ];
+                postBuild = ''rm "$out/share/wayland-sessions/hyprland.desktop"'';
+                passthru.providedSessions = [ "hyprland-uwsm" ];
+              })
+            ];
 
             # PAM must be configured to enable swaylock to perform authentication.
             security.pam.services.swaylock = { };
