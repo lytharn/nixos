@@ -44,6 +44,14 @@
       };
     };
 
+    instances.zbt2-firmware-watch = {
+      module = {
+        name = "zbt2-firmware-watch";
+        input = "self";
+      };
+      roles.default.machines.serx.settings.knownRelease = "v2026.02.23";
+    };
+
     instances.btrfs-health = {
       module = {
         name = "btrfs-health";
