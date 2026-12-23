@@ -8,6 +8,7 @@
 let
   hostName = config.networking.hostName;
   hostKeys = import ../lib/ssh-host-keys.nix;
+  palette = (import ../lib/palette { }).palette.tokyonight;
 in
 {
   imports = [
@@ -25,6 +26,29 @@ in
     };
     efi.canTouchEfiVariables = true;
   };
+
+  # tokyonight on the text consoles (ly's included). Themed through the 16-colour palette,
+  # since the kernel console rounds 24-bit colours to it.
+  console.colors = with palette; [
+    # black, red, green, yellow, blue, magenta, cyan, white
+    bg
+    red
+    green
+    yellow
+    blue
+    magenta
+    cyan
+    fgDark
+    # the bright variants
+    terminalBlack
+    red
+    green
+    yellow
+    blue
+    magenta
+    cyan
+    fg
+  ];
 
   networking.networkmanager.enable = true;
 
