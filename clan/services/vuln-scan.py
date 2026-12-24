@@ -67,11 +67,17 @@ def error_summary(stderr):
 
 def vulnix(path):
     """CVE id -> {cve, packages, score, description} for the runtime closure of path."""
-    p = subprocess.run(
-        ["vulnix", "-C", "--json", "-D", "-c", str(STATE / "nvd-cache"), path],
-        capture_output=True,
-        text=True,
-    )
+    # The NVD feed download (requests, 10 s timeout) occasionally times out; retry those only.
+    for attempt in range(3):
+        if attempt:
+            time.sleep(60)
+        p = subprocess.run(
+            ["vulnix", "-C", "--json", "-D", "-c", str(STATE / "nvd-cache"), path],
+            capture_output=True,
+            text=True,
+        )
+        if p.returncode in (0, 2) or "requests.exceptions." not in p.stderr:
+            break
     # vulnix exits 2 when it found anything, 0 when it found nothing.
     if p.returncode not in (0, 2):
         raise RuntimeError(f"vulnix failed on {path}:\n{p.stderr.strip()[-1500:]}")
