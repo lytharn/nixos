@@ -26,6 +26,10 @@ hl.config({
   input = {
     kb_layout = "@kbLayout@",
   },
+  -- Otherwise a togglesplit is undone when the container is resized.
+  dwindle = {
+    preserve_split = true,
+  },
 })
 
 local mod = "SUPER"
@@ -60,6 +64,13 @@ hl.bind(mod .. " + SHIFT + L", hl.dsp.window.swap({ direction = "r" }))
 hl.bind(mod .. " + SHIFT + H", hl.dsp.window.swap({ direction = "l" }))
 hl.bind(mod .. " + SHIFT + K", hl.dsp.window.swap({ direction = "u" }))
 hl.bind(mod .. " + SHIFT + J", hl.dsp.window.swap({ direction = "d" }))
+
+-- Dwindle splits: flip the focused split, or pick where the next window opens
+hl.bind(mod .. " + S", hl.dsp.layout("togglesplit"))
+hl.bind(mod .. " + CTRL + L", hl.dsp.layout("preselect r"))
+hl.bind(mod .. " + CTRL + H", hl.dsp.layout("preselect l"))
+hl.bind(mod .. " + CTRL + K", hl.dsp.layout("preselect u"))
+hl.bind(mod .. " + CTRL + J", hl.dsp.layout("preselect d"))
 
 -- Workspace switch
 hl.bind(mod .. " + U", hl.dsp.focus({ workspace = 1 }))
