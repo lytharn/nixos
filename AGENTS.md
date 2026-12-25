@@ -70,9 +70,11 @@ The mechanics are in the README (Deploying). How to act on them:
   but an askpass popup asks for the password. Run `clan machines update <host>` in the
   **background** (it can outlast a foreground timeout, and the popup needs time). The popup
   needs someone at that machine; if nobody is, hand over `! clan machines update <host>`.
-- **sudo on serx/baxx needs a password the popup doesn't cover** for a plain `ssh` command, so
-  hand over commands like `! ssh -t serx sudo systemctl start vuln-scan`. After updating
-  either, do the kernel check from the README and offer the reboot that way.
+- **sudo on serx/baxx needs no password** (the forwarded agent key passes it, see
+  [`clan/services/sudo-agent-auth.nix`](clan/services/sudo-agent-auth.nix)), so it gives no
+  check of its own: the guard makes every `ssh … sudo` ask, or hand it over as
+  `! ssh -t serx sudo …`. After updating either, do the kernel check from the README and offer
+  the reboot.
 
 ## Claude Code's own config
 

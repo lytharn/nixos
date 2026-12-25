@@ -99,6 +99,15 @@
       };
     };
 
+    instances.sudo-agent-auth = {
+      module = {
+        name = "sudo-agent-auth";
+        input = "self";
+      };
+      roles.server.tags = [ "server" ];
+      roles.client.tags = [ "desktop" ];
+    };
+
     instances.home-snapshots = {
       module = {
         name = "home-snapshots";

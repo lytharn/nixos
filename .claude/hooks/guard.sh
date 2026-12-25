@@ -36,6 +36,12 @@ if [[ $cmd =~ clan[[:space:]]+machines[[:space:]]+update([^\;\&\|]*) ]]; then
   done
 fi
 
+# sudo on the servers passes on the forwarded agent key (clan/services/sudo-agent-auth.nix),
+# so nothing else would stop an agent from running root commands there.
+if grep -qE '\bssh\b[^;&|]*\bsudo\b' <<< "$cmd"; then
+  decide ask "sudo over ssh runs as root on that host without a password prompt; the user approves each one."
+fi
+
 # Pushing publishes; the user decides when.
 if grep -qE '\bgit\b.*\bpush\b' <<< "$cmd"; then
   decide ask "git push publishes the commits; only push when the user asked for it."
