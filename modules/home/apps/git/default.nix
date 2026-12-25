@@ -143,8 +143,9 @@ in
       (lib.mkIf cfg.sshSigning.enable {
         programs.git = {
           signing = {
-            # The private key, not the .pub, so signing works without an ssh-agent.
-            key = "${config.home.homeDirectory}/.ssh/id_ed25519";
+            # The .pub, so ssh-keygen signs through the agent and a passphrase-protected key
+            # is unlocked once per session instead of on every commit.
+            key = "${config.home.homeDirectory}/.ssh/id_ed25519.pub";
             signByDefault = true;
           };
           # Lets `git log --show-signature`/`verify-commit` trust the allowedSigners keys.
