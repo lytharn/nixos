@@ -296,7 +296,29 @@
 
             services.llama-cpp = {
               enable = true;
-              package = pkgs.llama-cpp-vulkan;
+              # upstream-workaround: https://github.com/NixOS/nixpkgs/pull/605331
+              # ggml-vulkan builds its own shaderc, fetching the sources listed in its
+              # sources.json at build time, which the sandbox blocks. Hand it a prefetched
+              # tree instead, as llama.cpp's own .devops/nix/package.nix does. Drop this once
+              # nixpkgs' llama-cpp-vulkan builds without it.
+              package = pkgs.llama-cpp-vulkan.overrideAttrs (old: {
+                cmakeFlags = old.cmakeFlags ++ [
+                  (lib.cmakeFeature "GGML_VULKAN_SHADERC_SOURCE_DIR" "${
+                    let
+                      archives = lib.mapAttrs (_: pkgs.fetchurl) (
+                        lib.importJSON "${old.src}/ggml/src/ggml-vulkan/cmake/shaderc/sources.json"
+                      );
+                    in
+                    pkgs.runCommand "ggml-vulkan-shaderc-sources" { } ''
+                      unpack() { mkdir -p "$2"; tar -xzf "$1" --strip-components=1 -C "$2"; }
+                      unpack ${archives.shaderc} "$out"
+                      unpack ${archives.glslang} "$out/third_party/glslang"
+                      unpack ${archives.spirv-tools} "$out/third_party/spirv-tools"
+                      unpack ${archives.spirv-headers} "$out/third_party/spirv-headers"
+                    ''
+                  }")
+                ];
+              });
               settings = {
                 host = "127.0.0.1";
                 inherit port model;
