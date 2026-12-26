@@ -166,7 +166,21 @@ in
       # second AI tool needs the same server list.
       mcpServers.nixos = {
         type = "stdio";
-        command = lib.getExe pkgs.mcp-nixos;
+        # upstream-workaround: https://github.com/NixOS/nixpkgs/issues/607352
+        # fastmcp's test_storage_data_structure compares a stored dict exactly and now
+        # finds an extra `issuer: None` key, so fastmcp (and mcp-nixos) fails to build.
+        # Drop this once plain pkgs.mcp-nixos builds.
+        command = lib.getExe (
+          pkgs.mcp-nixos.override {
+            python3Packages = pkgs.python3Packages.overrideScope (
+              _: prev: {
+                fastmcp = prev.fastmcp.overridePythonAttrs (old: {
+                  disabledTests = old.disabledTests ++ [ "test_storage_data_structure" ];
+                });
+              }
+            );
+          }
+        );
       };
       lspServers = {
         lua = {
